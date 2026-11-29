@@ -30,7 +30,7 @@ metadata:
   name: hunsy-codex-broker
   namespace: hunsy-bot
 spec:
-  replicas: 1
+  replicas: {{ .Values.replicaCount }}
   strategy:
     type: Recreate
   selector:
