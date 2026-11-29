@@ -1,0 +1,17 @@
+image:
+  repository: ghcr.io/hunsy9/hunsy-hermes-runtime
+  tag: "" # Set to a built digest/tag containing broker/codex_broker.py before sync.
+nodeSelector:
+  kubernetes.io/hostname: k8s-worker-01
+persistence:
+  size: 1Gi
+  storageClassName: local-path
+clientKeySecret:
+  name: codex-broker-client-key
+  key: key
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 512Mi

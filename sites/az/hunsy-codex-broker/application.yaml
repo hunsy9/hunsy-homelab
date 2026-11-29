@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hunsy-codex-broker
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/hunsy9/hunsy-homelab.git
+      targetRevision: main
+      path: charts/hunsy-codex-broker
+      helm:
+        releaseName: hunsy-codex-broker
+        valueFiles:
+          - $values/sites/az/hunsy-codex-broker/values.yaml
+    - repoURL: https://github.com/hunsy9/hunsy-homelab.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: hunsy-bot
+  syncPolicy:
+    # Keep the broker inert until the image, key Secret and PVC are prepared.
+    syncOptions:
+      - ServerSideApply=true
