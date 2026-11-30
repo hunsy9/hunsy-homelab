@@ -73,8 +73,13 @@ apiServerKeySecret:
   key: key
 
 authJsonSecret:
+  enabled: false
   name: hermes-auth-json
   key: auth.json
+
+brokerClientKey:
+  secretName: codex-broker-client-key
+  key: key
 
 discord:
   enabled: true
@@ -192,8 +197,15 @@ context:
 
 hermesConfig:
   model:
-    provider: openai-codex
+    provider: custom:codex-broker
     default: gpt-6.1-sol
+  providers:
+    codex-broker:
+      api: http://hunsy-codex-broker.hunsy-bot.svc.cluster.local:8080
+      key_env: CODEX_BROKER_CLIENT_KEY
+      transport: codex_responses
+      default_model: gpt-6.1-sol
+      discover_models: false
   toolsets:
     - hermes-api-server
     - discord
