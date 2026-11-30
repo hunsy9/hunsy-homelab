@@ -106,6 +106,7 @@ apiServerKeySecret:
   key: key
 
 authJsonSecret:
+  enabled: true
   name: hermes-auth-json
   key: auth.json
 

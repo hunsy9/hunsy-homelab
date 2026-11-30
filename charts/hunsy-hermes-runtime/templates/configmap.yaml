@@ -20,6 +20,10 @@ data:
     model:
       provider: {{ .Values.hermesConfig.model.provider | quote }}
       default: {{ .Values.hermesConfig.model.default | quote }}
+{{- with .Values.hermesConfig.providers }}
+    providers:
+{{ toYaml . | indent 6 }}
+{{- end }}
     toolsets:
 {{ toYaml .Values.hermesConfig.toolsets | indent 6 }}
 {{- with .Values.hermesConfig.compression }}
