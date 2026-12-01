@@ -33,7 +33,7 @@ spec:
                 secretName: {{ .Values.googleServiceAccountSecret.name | quote }}
           containers:
             - name: snapshot
-              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              image: "{{ .Values.image.repository }}:{{ .Values.snapshotCronJob.imageTag | default .Values.image.tag }}"
               imagePullPolicy: {{ .Values.image.pullPolicy | quote }}
               command:
                 - python

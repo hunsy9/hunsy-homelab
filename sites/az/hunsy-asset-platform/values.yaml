@@ -39,6 +39,8 @@ toss:
 
 snapshotCronJob:
   enabled: true
+  # Recovery pin: reuse the cached image; leave the API deployment unchanged.
+  imageTag: sha-9e31644
   schedule: "10 0 * * *"
   timeZone: Asia/Seoul
   concurrencyPolicy: Forbid
