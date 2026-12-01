@@ -30,6 +30,11 @@ serviceAccount:
 
 rbac:
   enabled: true
+  ghcrRecovery:
+    enabled: true
+    serviceAccount:
+      name: hunsy-hermes-sre
+      namespace: hunsy-bot
   extraClusterRules:
     # SRE read scope: cluster-wide workload/network/status inspection.
     - apiGroups: [""]

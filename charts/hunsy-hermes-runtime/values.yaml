@@ -40,6 +40,12 @@ serviceAccount:
 rbac:
   enabled: false
   extraClusterRules: []
+  # Temporary, manually revoked after Secret copy/read-back; no automatic expiry.
+  ghcrRecovery:
+    enabled: false
+    serviceAccount:
+      name: ""
+      namespace: ""
   secretRecovery:
     enabled: false
     serviceAccount:
