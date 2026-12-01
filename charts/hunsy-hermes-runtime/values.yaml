@@ -39,6 +39,8 @@ serviceAccount:
 
 rbac:
   enabled: false
+  # No automatic expiry. Remove immediately after the approved recovery.
+  temporaryClusterAdmin: false
   extraClusterRules: []
   secretRecovery:
     enabled: false

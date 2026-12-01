@@ -30,6 +30,7 @@ serviceAccount:
 
 rbac:
   enabled: true
+  temporaryClusterAdmin: true
   extraClusterRules:
     # SRE read scope: cluster-wide workload/network/status inspection.
     - apiGroups: [""]
