@@ -6,3 +6,4 @@
 - 공식 runner 컨테이너와 Android 14 사이드카가 파드의 localhost와 임시 SDK 볼륨을 공유한다. 에뮬레이터가 KVM 1개를 할당받으므로 같은 노드의 수동 smoke Job과 동시에 실행하지 않는다. SDK와 산출물은 파드 종료 시 지워진다.
 - 대기열이 멈추면 Argo CD의 arc-controller, android-kvm, beepy-android 상태, 리스너 로그, beepy-runners 이벤트와 노드의 devic.es/kvm 가용량 순서로 확인한다. 테스트 실패 시 Actions 아티팩트와 작업별 로그를 확인한다.
 - 중단 시 새 실행을 취소하고 minRunners와 maxRunners를 모두 0으로 설정한 PR을 병합한다. 재개 시 maxRunners를 1로 돌린다.
+- 러너와 에뮬레이터는 각각 CPU 1개를 요청하고 2개로 제한한다. 한 파드의 CPU 요청은 총 2개, 한도는 총 4개다.

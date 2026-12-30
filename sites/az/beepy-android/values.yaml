@@ -24,8 +24,8 @@ template:
           runAsNonRoot: true
           capabilities: {drop: ["ALL"]}
         resources:
-          requests: {cpu: "2", memory: 4Gi, ephemeral-storage: 4Gi}
-          limits: {cpu: "4", memory: 8Gi, ephemeral-storage: 12Gi, devic.es/kvm: 1}
+          requests: {cpu: "1", memory: 4Gi, ephemeral-storage: 4Gi}
+          limits: {cpu: "2", memory: 8Gi, ephemeral-storage: 12Gi, devic.es/kvm: 1}
         volumeMounts:
           - {name: sdk, mountPath: /sdk}
           - {name: shm, mountPath: /dev/shm}
@@ -54,8 +54,8 @@ template:
           - {name: ANDROID_SDK_ROOT, value: /sdk}
           - {name: AGENT_TOOLSDIRECTORY, value: /home/runner/tools}
         resources:
-          requests: {cpu: "2", memory: 5Gi, ephemeral-storage: 12Gi}
-          limits: {cpu: "4", memory: 12Gi, ephemeral-storage: 32Gi}
+          requests: {cpu: "1", memory: 5Gi, ephemeral-storage: 12Gi}
+          limits: {cpu: "2", memory: 12Gi, ephemeral-storage: 32Gi}
         volumeMounts:
           - {name: sdk, mountPath: /sdk}
     volumes:
