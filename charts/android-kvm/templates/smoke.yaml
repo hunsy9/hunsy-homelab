@@ -1,0 +1,70 @@
+{{- if .Values.smoke }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: android-smoke
+spec:
+  podSelector:
+    matchLabels: {app: android-smoke}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: android-smoke
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  ttlSecondsAfterFinished: 900
+  template:
+    metadata:
+      labels: {app: android-smoke}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: emulator
+          image: {{ required "emulator required" .Values.emulator }}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+            seccompProfile: {type: RuntimeDefault}
+          resources:
+            requests: {cpu: "2", memory: 4Gi, ephemeral-storage: 5Gi}
+            limits: {cpu: "4", memory: 8Gi, ephemeral-storage: 16Gi, devic.es/kvm: 1}
+          command: [/bin/bash, -ec]
+          args:
+            - |
+              export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+              emulator -accel-check
+              echo no | avdmanager create avd -n qa -k "system-images;android-34;google_apis;x86_64" --force
+              emulator -avd qa -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -accel on -cores 2 -memory 3072 -port 5554 &
+              pid=$!
+              trap 'kill "$pid" 2>/dev/null || true' EXIT
+              adb start-server
+              for i in {1..150}; do
+                kill -0 "$pid"
+                if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" == 1 ]]; then
+                  echo ANDROID_READY
+                  adb shell getprop ro.build.version.sdk
+                  adb shell getprop ro.product.cpu.abi
+                  for j in {1..480}; do
+                    kill -0 "$pid"
+                    if [[ -f /tmp/qa-passed ]]; then echo QA_PASSED; exit 0; fi
+                    sleep 2
+                  done
+                  exit 1
+                fi
+                sleep 2
+              done
+              exit 1
+          volumeMounts:
+            - {name: shm, mountPath: /dev/shm}
+      volumes:
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 1Gi}
+{{- end }}
