@@ -2,7 +2,7 @@ image: notify-worker:dev
 imagePullPolicy: IfNotPresent
 nodeSelector: {}
 suspended: false
-existingSecret: notify-worker
+existingSecret: beepy-worker
 mode: plan
 resources:
   requests:

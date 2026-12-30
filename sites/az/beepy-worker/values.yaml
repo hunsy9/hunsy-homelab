@@ -8,4 +8,4 @@ mode: live
 existingSecret: beepy-worker-live
 monitoring:
   enabled: true
-suspended: true
+suspended: false

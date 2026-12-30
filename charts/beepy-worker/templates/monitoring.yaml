@@ -15,7 +15,7 @@ spec:
       scrapeTimeout: 5s
       relabelings:
         - action: replace
-          targetLabel: notify_instance
+          targetLabel: beepy_instance
           replacement: {{ .Release.Name | quote }}
 ---
 apiVersion: monitoring.coreos.com/v1
@@ -28,24 +28,24 @@ spec:
   groups:
     - name: {{ .Release.Name }}.delivery
       rules:
-        - alert: NotifyWorkerUnavailable
+        - alert: BeepyWorkerUnavailable
           expr: |
-            absent(notify_worker_ready{namespace="{{ .Release.Namespace }}",notify_instance="{{ .Release.Name }}"})
-            or max(notify_worker_ready{namespace="{{ .Release.Namespace }}",notify_instance="{{ .Release.Name }}"}) == 0
+            absent(notify_worker_ready{namespace="{{ .Release.Namespace }}",beepy_instance="{{ .Release.Name }}"})
+            or max(notify_worker_ready{namespace="{{ .Release.Namespace }}",beepy_instance="{{ .Release.Name }}"}) == 0
           for: 2m
           labels:
             severity: warning
           annotations:
             summary: "Beepy worker has stopped reporting or lost database access"
-        - alert: NotifyQueueDelayed
-          expr: notify_queue_delay_seconds{namespace="{{ .Release.Namespace }}",notify_instance="{{ .Release.Name }}"} > 60
+        - alert: BeepyQueueDelayed
+          expr: notify_queue_delay_seconds{namespace="{{ .Release.Namespace }}",beepy_instance="{{ .Release.Name }}"} > 60
           for: 1m
           labels:
             severity: warning
           annotations:
             summary: "Beepy has overdue scheduling or delivery work"
-        - alert: NotifyDeliveryUnconfirmed
-          expr: notify_jobs_recent{namespace="{{ .Release.Namespace }}",notify_instance="{{ .Release.Name }}"} > 0
+        - alert: BeepyDeliveryUnconfirmed
+          expr: notify_jobs_recent{namespace="{{ .Release.Namespace }}",beepy_instance="{{ .Release.Name }}"} > 0
           for: 1m
           labels:
             severity: warning
