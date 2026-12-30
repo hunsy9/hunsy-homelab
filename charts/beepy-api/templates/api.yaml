@@ -1,3 +1,4 @@
+{{- if and (hasPrefix "ghcr.io/" .Values.image) (eq .Values.imagePullPolicy "Never") }}{{ fail "Use IfNotPresent or Always for GHCR images" }}{{ end }}
 {{- if not (has .Release.Namespace (list "notify-staging" "beepy-staging")) }}{{ fail "This chart targets staging namespaces only" }}{{ end }}
 apiVersion: apps/v1
 kind: Deployment
@@ -16,10 +17,14 @@ spec:
         kubernetes.io/hostname: k8s-worker-01
       automountServiceAccountToken: false
       enableServiceLinks: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: api
           image: {{ .Values.image | quote }}
-          imagePullPolicy: Never
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
           ports:
             - {name: http, containerPort: 8080}
           env:
