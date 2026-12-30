@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: android-kvm
+spec:
+  selector:
+    matchLabels: {app: android-kvm}
+  template:
+    metadata:
+      labels: {app: android-kvm}
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: {{ required "node required" .Values.node | quote }}
+      containers:
+        - name: plugin
+          image: {{ required "plugin required" .Values.plugin }}
+          args:
+            - --device
+            - |
+              name: kvm
+              groups:
+                - count: 1
+                  paths:
+                    - path: /dev/kvm
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+            seccompProfile: {type: RuntimeDefault}
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+          volumeMounts:
+            - {name: plugins, mountPath: /var/lib/kubelet/device-plugins}
+            - {name: kvm, mountPath: /dev/kvm, readOnly: true}
+      volumes:
+        - name: plugins
+          hostPath: {path: /var/lib/kubelet/device-plugins, type: Directory}
+        - name: kvm
+          hostPath: {path: /dev/kvm, type: CharDevice}
