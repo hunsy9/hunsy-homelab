@@ -1,4 +1,4 @@
-image: notify-worker:dev
+image: beepy-worker:dev
 imagePullPolicy: IfNotPresent
 nodeSelector: {}
 suspended: false
