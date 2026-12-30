@@ -1,4 +1,4 @@
-{{- if ne .Release.Namespace "notify-staging" }}{{ fail "This chart targets notify-staging only" }}{{ end }}
+{{- if not (has .Release.Namespace (list "notify-staging" "beepy-staging")) }}{{ fail "This chart targets staging namespaces only" }}{{ end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -60,7 +60,7 @@ metadata:
   name: beepy-api
 spec:
   parentRefs:
-    - {name: public-gateway, namespace: gateway-system, sectionName: http}
+    - {group: gateway.networking.k8s.io, kind: Gateway, name: public-gateway, namespace: gateway-system, sectionName: http}
   hostnames: [beepy.seung.site]
   rules:
     - matches:
@@ -70,5 +70,5 @@ spec:
           urlRewrite:
             path: {type: ReplacePrefixMatch, replacePrefixMatch: /v1}
       backendRefs:
-        - {name: beepy-api, port: 80}
+        - {group: "", kind: Service, name: beepy-api, port: 80, weight: 1}
 {{- end }}

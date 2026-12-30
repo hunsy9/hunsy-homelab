@@ -14,7 +14,8 @@ spec:
       interval: 15s
       scrapeTimeout: 5s
       relabelings:
-        - targetLabel: notify_instance
+        - action: replace
+          targetLabel: notify_instance
           replacement: {{ .Release.Name | quote }}
 ---
 apiVersion: monitoring.coreos.com/v1
