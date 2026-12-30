@@ -1,0 +1,6 @@
+image: localhost/notify-worker:d11be5e
+imagePullPolicy: Never
+nodeSelector:
+  kubernetes.io/hostname: k8s-worker-01
+mode: live
+existingSecret: notify-staging-worker

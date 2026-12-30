@@ -1,0 +1,21 @@
+{{- if not (.Files.Get "public/index.html") }}{{ fail "Package invite/public from hunsy9/beepy before rendering" }}{{ end }}
+{{- if not (regexMatch "^sb_publishable_[A-Za-z0-9_-]+$" .Values.publishableKey) }}{{ fail "Use the production publishable key only" }}{{ end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: beepy-invite
+data:
+  nginx.conf: |
+{{ .Files.Get "nginx.conf" | indent 4 }}
+  config.js: |
+    const config = {{ pick .Values "publishableKey" "appStore" "play" | toJson }};
+  apple-app-site-association: |
+    {"applinks":{"apps":[],"details":[{"appID":"DH64T6LA8C.com.hunsy.notify","paths":["/join/"]}]}}
+  assetlinks.json: |
+    {{- if .Values.playSigningSha256 }}
+    [{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.hunsy.notify","sha256_cert_fingerprints":[{{ .Values.playSigningSha256 | quote }}]}}]
+    {{- else }}
+    []
+    {{- end }}
+binaryData:
+{{ (.Files.Glob "public/*").AsSecrets | indent 2 }}

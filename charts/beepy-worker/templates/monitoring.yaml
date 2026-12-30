@@ -1,0 +1,53 @@
+{{- if and .Values.monitoring.enabled (not .Values.suspended) }}
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    release: {{ .Values.monitoring.release }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  podMetricsEndpoints:
+    - port: metrics
+      interval: 15s
+      scrapeTimeout: 5s
+      relabelings:
+        - targetLabel: notify_instance
+          replacement: {{ .Release.Name | quote }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    release: {{ .Values.monitoring.release }}
+spec:
+  groups:
+    - name: {{ .Release.Name }}.delivery
+      rules:
+        - alert: NotifyWorkerUnavailable
+          expr: |
+            absent(notify_worker_ready{namespace="{{ .Release.Namespace }}",notify_instance="{{ .Release.Name }}"})
+            or max(notify_worker_ready{namespace="{{ .Release.Namespace }}",notify_instance="{{ .Release.Name }}"}) == 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Beepy worker has stopped reporting or lost database access"
+        - alert: NotifyQueueDelayed
+          expr: notify_queue_delay_seconds{namespace="{{ .Release.Namespace }}",notify_instance="{{ .Release.Name }}"} > 60
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Beepy has overdue scheduling or delivery work"
+        - alert: NotifyDeliveryUnconfirmed
+          expr: notify_jobs_recent{namespace="{{ .Release.Namespace }}",notify_instance="{{ .Release.Name }}"} > 0
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Beepy has failed, expired or unconfirmed deliveries in the last 30 minutes"
+{{- end }}

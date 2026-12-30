@@ -1,0 +1,9 @@
+# Local image loaded into the worker's k8s.io containerd namespace.
+image: localhost/notify-worker:d11be5e
+imagePullPolicy: Never
+nodeSelector:
+  kubernetes.io/hostname: k8s-worker-01
+mode: live
+existingSecret: notify-worker-live
+monitoring:
+  enabled: true

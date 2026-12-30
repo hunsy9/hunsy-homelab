@@ -1,0 +1,2 @@
+image: localhost/beepy-api:stage-1
+external: true

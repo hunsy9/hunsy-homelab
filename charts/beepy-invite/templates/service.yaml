@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beepy-invite
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: beepy-invite}
+  template:
+    metadata:
+      labels: {app: beepy-invite}
+      annotations:
+        checksum/site: {{ include (print $.Template.BasePath "/site.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+          command: [nginx, -c, /site/nginx.conf, -g, "daemon off;"]
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          ports: [{containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /join/, port: 8080}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 5m, memory: 12Mi}
+            limits: {cpu: 200m, memory: 64Mi}
+          volumeMounts:
+            - {name: site, mountPath: /site, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: site
+          configMap: {name: beepy-invite}
+        - name: tmp
+          emptyDir: {sizeLimit: 8Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: beepy-invite
+spec:
+  selector: {app: beepy-invite}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: beepy-invite
+spec:
+  parentRefs:
+    - {name: public-gateway, namespace: gateway-system, sectionName: http}
+  hostnames: [beepy.seung.site]
+  rules:
+    - backendRefs: [{name: beepy-invite, port: 80}]

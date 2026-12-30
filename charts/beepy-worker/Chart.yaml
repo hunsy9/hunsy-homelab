@@ -1,0 +1,4 @@
+apiVersion: v2
+name: notify-worker
+version: 0.2.0
+description: Beepy reminder planner and Expo Push worker

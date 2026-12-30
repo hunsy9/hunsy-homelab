@@ -1,0 +1,4 @@
+apiVersion: v2
+name: beepy-api
+version: 0.1.0
+description: Beepy staging API for the homelab

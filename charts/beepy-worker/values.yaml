@@ -1,0 +1,16 @@
+image: notify-worker:dev
+imagePullPolicy: IfNotPresent
+nodeSelector: {}
+suspended: false
+existingSecret: notify-worker
+mode: plan
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+monitoring:
+  enabled: false
+  release: kube-prometheus-stack

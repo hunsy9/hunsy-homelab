@@ -43,3 +43,5 @@ This repo is the infrastructure/GitOps entry point. Developer agents should use 
 - 자사니 is intentionally read-only for infrastructure: asset/handoff MCP only, no Kubernetes/GitHub/Secret access.
 - 스리는 intentionally has broader SRE diagnostics RBAC, including pod exec, but Secret value output and infrastructure changes remain approval-gated by prompt policy.
 - For app source changes outside `hunsy-homelab`, confirm the approved credential/permission path before attempting to push.
+
+[삐삐 API, 워커, 초대 웹 배포](beepy.md) · [앱 저장소](https://github.com/hunsy9/beepy)
