@@ -41,13 +41,16 @@ spec:
             - |
               export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
               emulator -accel-check
-              echo no | avdmanager create avd -n qa -k "system-images;android-34;google_apis;x86_64" --force
-              emulator -avd qa -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -accel on -cores 2 -memory 3072 -port 5554 &
+              ulimit -c 0
+              echo no | avdmanager create avd -n qa -d pixel_6 -k "system-images;android-34;google_apis;x86_64" --force
+              for gpu in swiftshader off; do
+                echo "Starting with $gpu"
+                emulator -avd qa -no-window -no-audio -no-snapshot -no-boot-anim -no-metrics -gpu "$gpu" -feature -Vulkan -accel on -cores 2 -memory 3072 -port 5554 &
               pid=$!
               trap 'kill "$pid" 2>/dev/null || true' EXIT
               adb start-server
               for i in {1..150}; do
-                kill -0 "$pid"
+                kill -0 "$pid" || break
                 if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" == 1 ]]; then
                   echo ANDROID_READY
                   adb shell getprop ro.build.version.sdk
@@ -60,6 +63,9 @@ spec:
                   exit 1
                 fi
                 sleep 2
+              done
+              kill "$pid" 2>/dev/null || true
+              wait "$pid" || true
               done
               exit 1
           volumeMounts:
