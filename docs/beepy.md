@@ -21,3 +21,18 @@
 3. 스테이징부터 환경별로 기존 워커 suspended=true를 동기화하고 Pod 종료를 확인한다. 그 후 새 워커만 suspended=false로 전환한다. 준비 상태와 지연, 모니터링을 점검한다. 장애 시 새 워커부터 멈춘 뒤 기존 워커를 복구한다.
 4. 새 API 및 초대 웹 경로를 활성화하고 준비된 백엔드가 연결됐는지 확인한 뒤 구 경로를 제거한다. 자동 prune이 꺼져 있으므로 이전 HTTPRoute 잔존 여부를 확인한다. 실제 공유 링크, 무인증 401, 두 계정 API 테스트를 다시 수행한다.
 5. 이전 Application의 자동 복원을 먼저 중지한다. 모든 네임스페이스 리소스와 외부 참조를 조사하고 이관 대상 외 리소스 및 영구 볼륨이 없으며 복구 수단이 확보된 경우에만 구 리소스를 정리한다.
+
+## GHCR 이미지 승격
+
+beepy 저장소의 Publish Beepy images를 main에서 수동으로 실행한다. 발행 요청과 배포 요청을 구분한다. 실행 요약에서 대상 서비스의 digest를 복사한다. 최초 전환 전에는 클러스터 노드가 비공개 패키지를 읽을 수 있도록 해당 네임스페이스에 읽기 전용 pull Secret을 준비한다. 다른 서비스의 인증 정보를 임의로 복제하지 않는다.
+
+```yaml
+image: ghcr.io/hunsy9/beepy-api@sha256:<실제 다이제스트>
+imagePullPolicy: IfNotPresent
+imagePullSecrets:
+  - name: ghcr-pull-secret
+```
+
+워커 패키지는 ghcr.io/hunsy9/beepy-worker이다. 기존 환경의 실제 Application을 확인하고 해당 sites/az 하위 values.yaml만 변경한다. 전환 준비 중인 Application의 suspended, external 값이나 DB Secret은 이미지 변경에 포함하지 않는다. 첫 전환 이후에는 image 한 줄만 수정한다.
+
+작업마다 origin/main 기반의 독립 브랜치와 worktree를 만든다. helm lint 및 helm template으로 확인한 뒤 main 대상 PR을 올린다. 사용자가 직접 검토하고 병합한다. 에이전트는 main에 푸시하거나 PR을 병합하지 않는다. 스테이징에서 Argo CD 동기화, Pod imageID와 서비스 동작을 검증한 뒤 같은 다이제스트를 운영 PR로 승격한다. 복구는 이전 values로 되돌리는 PR을 사용한다.

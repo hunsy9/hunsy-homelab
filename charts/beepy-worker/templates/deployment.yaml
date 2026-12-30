@@ -1,3 +1,4 @@
+{{- if and (hasPrefix "ghcr.io/" .Values.image) (eq .Values.imagePullPolicy "Never") }}{{ fail "Use IfNotPresent or Always for GHCR images" }}{{ end }}
 {{- if not (has .Values.mode (list "plan" "live")) }}{{ fail "mode must be plan or live" }}{{ end }}
 apiVersion: apps/v1
 kind: Deployment
@@ -25,6 +26,10 @@ spec:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: worker
           image: {{ .Values.image | quote }}
