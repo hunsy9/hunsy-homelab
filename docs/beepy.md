@@ -4,11 +4,13 @@
 
 | Application | namespace | 차트 | 사전 준비 |
 |---|---|---|---|
-| beepy-api | notify-staging | beepy-api | beepy-api-staging Secret의 publishable-key |
+| beepy-api-production | notify | beepy-api-production의 publishable-key, beepy-api-runtime, beepy-ghcr-read (/api/v1) |
+| beepy-api | notify-staging | beepy-api-production | notify | beepy-api-production의 publishable-key, beepy-api-runtime, beepy-ghcr-read (/api/v1) |
+| beepy-api | beepy-api-staging Secret의 publishable-key |
 | notify-worker-staging | notify-staging | beepy-worker | notify-staging-worker |
 | notify-worker | notify | beepy-worker | notify-worker-live |
 
-각 sites/az/<Application>/values.yaml이 배포 버전을 결정한다. 새 태그의 amd64 이미지를 k8s-worker-01의 containerd k8s.io에 적재한 뒤 값을 변경한다. 기존 태그를 덮어쓰지 않는다. root-app이 Application을 동기화한다. selfHeal을 사용하며 자동 삭제는 끈다. 장애 시 기존 이미지를 유지하고 값 변경을 revert한다. 발송 중단은 해당 워커의 suspended를 true로 변경한다.
+각 sites/az/<Application>/values.yaml이 배포 버전을 결정한다. API와 워커는 검증한 GHCR 다이제스트를 사용한다. 운영 워커와 운영 API는 notify에서 beepy-ghcr-read를 사용한다. 스테이징과 함께 만료 전에 교체한다. 기존 태그를 덮어쓰지 않는다. root-app이 Application을 동기화한다. selfHeal을 사용하며 자동 삭제는 끈다. 장애 시 기존 이미지를 유지하고 값 변경을 revert한다. 발송 중단은 해당 워커의 suspended를 true로 변경한다.
 
 기존 워커 Helm 릴리스 이력은 보존한다. 같은 리소스를 Argo CD가 관리하므로 helm upgrade, rollback, uninstall은 사용하지 않는다. 배포 후 Deployment 이름, Pod UID, 준비 상태와 모니터링을 확인한다.
 

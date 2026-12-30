@@ -1,6 +1,7 @@
-# Local image loaded into the worker's k8s.io containerd namespace.
-image: localhost/notify-worker:d11be5e
-imagePullPolicy: Never
+image: ghcr.io/hunsy9/beepy-worker@sha256:53fa780946aac12c91409ae24fd242b4be1fa30771849ff61abcd98adb2872a1
+imagePullPolicy: IfNotPresent
+imagePullSecrets:
+  - name: beepy-ghcr-read
 nodeSelector:
   kubernetes.io/hostname: k8s-worker-01
 mode: live
