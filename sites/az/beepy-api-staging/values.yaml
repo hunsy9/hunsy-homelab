@@ -1,5 +1,5 @@
 image: ghcr.io/hunsy9/beepy-api@sha256:aea3418e2e172c8b19585d3aa26a273b1514febddd3a2b683058a45074a70247
-external: false
+external: true
 imagePullPolicy: IfNotPresent
 imagePullSecrets:
   - name: beepy-ghcr-read

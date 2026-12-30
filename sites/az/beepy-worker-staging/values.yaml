@@ -6,4 +6,4 @@ nodeSelector:
   kubernetes.io/hostname: k8s-worker-01
 mode: live
 existingSecret: beepy-staging-worker
-suspended: true
+suspended: false
