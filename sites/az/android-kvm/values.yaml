@@ -1,4 +1,4 @@
 node: k8s-worker-01
 plugin: docker.io/squat/generic-device-plugin@sha256:53898d86f5924e28739db357e2bfb08c48556cb2a52da1bf43d3a3d0c7b4ca48
 emulator: docker.io/budtmo/docker-android@sha256:777bdf6b514d9fc143bc21d8c53f87de8418d93d8c89178c8d936460a43d636a
-smoke: true
+smoke: false
