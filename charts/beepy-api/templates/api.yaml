@@ -1,5 +1,8 @@
 {{- if and (hasPrefix "ghcr.io/" .Values.image) (eq .Values.imagePullPolicy "Never") }}{{ fail "Use IfNotPresent or Always for GHCR images" }}{{ end }}
-{{- if not (has .Release.Namespace (list "notify-staging" "beepy-staging")) }}{{ fail "This chart targets staging namespaces only" }}{{ end }}
+{{- $prod := .Values.production }}
+{{- if $prod }}
+{{- if or (ne .Release.Namespace "notify") (not .Values.runtimeSecret) (not (hasPrefix "ghcr.io/hunsy9/beepy-api@sha256:" .Values.image)) }}{{ fail "Production requires notify, a runtime Secret and a pinned API image" }}{{ end }}
+{{- else if not (has .Release.Namespace (list "notify-staging" "beepy-staging")) }}{{ fail "Invalid staging namespace" }}{{ end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -37,10 +40,10 @@ spec:
             - {name: http, containerPort: 8080}
           env:
             - name: SUPABASE_PROJECT_REF
-              value: ikjybzjjgcvhaqwpmpdl
+              value: {{ ternary "sooefzwgfwovgchhpfhs" "ikjybzjjgcvhaqwpmpdl" $prod }}
             - name: SUPABASE_PUBLISHABLE_KEY
               valueFrom:
-                secretKeyRef: {name: beepy-api-staging, key: publishable-key}
+                secretKeyRef: {name: {{ ternary "beepy-api-production" "beepy-api-staging" $prod }}, key: publishable-key}
             {{- with .Values.runtimeSecret }}
             - name: DATABASE_URL
               valueFrom:
@@ -87,7 +90,7 @@ spec:
   hostnames: [beepy.seung.site]
   rules:
     - matches:
-        - path: {type: PathPrefix, value: /api-staging/v1}
+        - path: {type: PathPrefix, value: {{ ternary "/api/v1" "/api-staging/v1" $prod }}}
       filters:
         - type: URLRewrite
           urlRewrite:
