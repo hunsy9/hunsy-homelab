@@ -1,8 +1,8 @@
 {{- if and (hasPrefix "ghcr.io/" .Values.image) (eq .Values.imagePullPolicy "Never") }}{{ fail "Use IfNotPresent or Always for GHCR images" }}{{ end }}
 {{- $prod := .Values.production }}
 {{- if $prod }}
-{{- if or (not (has .Release.Namespace (list "notify" "beepy"))) (not .Values.runtimeSecret) (not (hasPrefix "ghcr.io/hunsy9/beepy-api@sha256:" .Values.image)) }}{{ fail "Production requires a production namespace, a runtime Secret and a pinned API image" }}{{ end }}
-{{- else if not (has .Release.Namespace (list "notify-staging" "beepy-staging")) }}{{ fail "Invalid staging namespace" }}{{ end }}
+{{- if or (ne .Release.Namespace "beepy") (not .Values.runtimeSecret) (not (hasPrefix "ghcr.io/hunsy9/beepy-api@sha256:" .Values.image)) }}{{ fail "Production requires a production namespace, a runtime Secret and a pinned API image" }}{{ end }}
+{{- else if ne .Release.Namespace "beepy-staging" }}{{ fail "Invalid staging namespace" }}{{ end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
