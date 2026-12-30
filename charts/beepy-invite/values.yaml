@@ -2,3 +2,4 @@ appStore: ""
 play: ""
 playSigningSha256: ""
 publishableKey: ""
+external: true
