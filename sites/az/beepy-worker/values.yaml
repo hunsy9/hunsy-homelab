@@ -1,4 +1,4 @@
-image: ghcr.io/hunsy9/beepy-worker@sha256:53fa780946aac12c91409ae24fd242b4be1fa30771849ff61abcd98adb2872a1
+image: ghcr.io/hunsy9/beepy-worker@sha256:2b82bf03631c438b106df2f7cfb1da6aee152a761d11c0c19a23a5d29ba116f6
 imagePullPolicy: IfNotPresent
 imagePullSecrets:
   - name: beepy-ghcr-read
