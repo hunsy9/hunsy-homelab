@@ -1,0 +1,65 @@
+githubConfigUrl: https://github.com/hunsy9/beepy
+githubConfigSecret: beepy-arc-github
+runnerScaleSetName: beepy-android
+minRunners: 0
+maxRunners: 1
+controllerServiceAccount:
+  namespace: beepy-arc
+  name: beepy-arc-controller
+template:
+  metadata:
+    labels: {qa.beepy.io/task: android}
+  spec:
+    automountServiceAccountToken: false
+    nodeSelector: {kubernetes.io/hostname: k8s-worker-01}
+    securityContext:
+      fsGroup: 1001
+      seccompProfile: {type: RuntimeDefault}
+    initContainers:
+      - name: emulator
+        restartPolicy: Always
+        image: docker.io/budtmo/docker-android@sha256:777bdf6b514d9fc143bc21d8c53f87de8418d93d8c89178c8d936460a43d636a
+        securityContext: &locked
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          capabilities: {drop: ["ALL"]}
+        resources:
+          requests: {cpu: "2", memory: 4Gi, ephemeral-storage: 4Gi}
+          limits: {cpu: "4", memory: 8Gi, ephemeral-storage: 12Gi, devic.es/kvm: 1}
+        volumeMounts:
+          - {name: sdk, mountPath: /sdk}
+          - {name: shm, mountPath: /dev/shm}
+        command: [/bin/bash, -ec]
+        args:
+          - |
+            ulimit -c 0
+            export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+            emulator -accel-check
+            mkdir -p /sdk/cmdline-tools
+            cp -R "$ANDROID_HOME/cmdline-tools/tools" /sdk/cmdline-tools/latest
+            cp -R "$ANDROID_HOME/platform-tools" "$ANDROID_HOME/licenses" /sdk/
+            touch /sdk/ready
+            echo no | avdmanager create avd -n qa -d pixel_6 -k "system-images;android-34;google_apis;x86_64" --force
+            adb start-server
+            exec emulator -avd qa -no-window -no-audio -no-snapshot -no-boot-anim -no-metrics -gpu off -feature -Vulkan -accel on -cores 2 -memory 3072 -port 5554
+    containers:
+      - name: runner
+        image: ghcr.io/actions/actions-runner:2.339.1
+        command: [/home/runner/run.sh]
+        securityContext:
+          <<: *locked
+          runAsUser: 1001
+        env:
+          - {name: ANDROID_HOME, value: /sdk}
+          - {name: ANDROID_SDK_ROOT, value: /sdk}
+          - {name: AGENT_TOOLSDIRECTORY, value: /home/runner/tools}
+        resources:
+          requests: {cpu: "2", memory: 5Gi, ephemeral-storage: 12Gi}
+          limits: {cpu: "4", memory: 12Gi, ephemeral-storage: 32Gi}
+        volumeMounts:
+          - {name: sdk, mountPath: /sdk}
+    volumes:
+      - name: sdk
+        emptyDir: {}
+      - name: shm
+        emptyDir: {medium: Memory, sizeLimit: 1Gi}
