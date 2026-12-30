@@ -8,3 +8,4 @@ mode: live
 existingSecret: notify-worker-live
 monitoring:
   enabled: true
+suspended: true
