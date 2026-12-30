@@ -21,6 +21,14 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- with .Values.runtimeSecret }}
+      volumes:
+        - name: db-ca
+          secret:
+            secretName: {{ . | quote }}
+            items:
+              - {key: ca.pem, path: ca.pem}
+      {{- end }}
       containers:
         - name: api
           image: {{ .Values.image | quote }}
@@ -33,6 +41,16 @@ spec:
             - name: SUPABASE_PUBLISHABLE_KEY
               valueFrom:
                 secretKeyRef: {name: beepy-api-staging, key: publishable-key}
+            {{- with .Values.runtimeSecret }}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef: {name: {{ . | quote }}, key: DATABASE_URL}
+            - name: SUPABASE_DELETION_KEY
+              valueFrom:
+                secretKeyRef: {name: {{ . | quote }}, key: SUPABASE_DELETION_KEY}
+          volumeMounts:
+            - {name: db-ca, mountPath: /etc/beepy, readOnly: true}
+            {{- end }}
           securityContext:
             readOnlyRootFilesystem: true
             allowPrivilegeEscalation: false

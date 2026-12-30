@@ -2,3 +2,4 @@ image: localhost/beepy-api:stage-1
 external: false
 imagePullPolicy: Never
 imagePullSecrets: []
+runtimeSecret: ""
