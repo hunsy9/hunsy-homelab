@@ -44,7 +44,7 @@ template:
             exec emulator -avd qa -no-window -no-audio -no-snapshot -no-boot-anim -no-metrics -gpu off -feature -Vulkan -accel on -cores 2 -memory 3072 -port 5554
     containers:
       - name: runner
-        image: ghcr.io/actions/actions-runner:2.339.1
+        image: ghcr.io/actions/actions-runner:2.339.1@sha256:c42d2486c3e48af611257202bf1616cceaa916d5b56d5a1c84a5a138d206e84f
         command: [/home/runner/run.sh]
         securityContext:
           <<: *locked
