@@ -11,6 +11,8 @@ template:
     labels: {qa.beepy.io/task: android}
   spec:
     automountServiceAccountToken: false
+    imagePullSecrets:
+      - name: beepy-ghcr-read
     nodeSelector: {kubernetes.io/hostname: k8s-worker-01}
     securityContext:
       fsGroup: 1001
@@ -18,6 +20,10 @@ template:
     initContainers:
       - name: emulator
         restartPolicy: Always
+        startupProbe:
+          exec: {command: ["test", "-f", "/tmp/adb-started"]}
+          periodSeconds: 2
+          failureThreshold: 60
         image: docker.io/budtmo/docker-android@sha256:777bdf6b514d9fc143bc21d8c53f87de8418d93d8c89178c8d936460a43d636a
         securityContext: &locked
           allowPrivilegeEscalation: false
@@ -27,7 +33,6 @@ template:
           requests: {cpu: "1", memory: 4Gi, ephemeral-storage: 4Gi}
           limits: {cpu: "2", memory: 8Gi, ephemeral-storage: 12Gi, devic.es/kvm: 1}
         volumeMounts:
-          - {name: sdk, mountPath: /sdk}
           - {name: shm, mountPath: /dev/shm}
         command: [/bin/bash, -ec]
         args:
@@ -35,31 +40,26 @@ template:
             ulimit -c 0
             export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
             emulator -accel-check
-            mkdir -p /sdk/cmdline-tools
-            cp -R "$ANDROID_HOME/cmdline-tools/tools" /sdk/cmdline-tools/latest
-            cp -R "$ANDROID_HOME/platform-tools" "$ANDROID_HOME/licenses" /sdk/
-            touch /sdk/ready
             echo no | avdmanager create avd -n qa -d pixel_6 -k "system-images;android-34;google_apis;x86_64" --force
             adb start-server
+            touch /tmp/adb-started
             exec emulator -avd qa -no-window -no-audio -no-snapshot -no-boot-anim -no-metrics -gpu off -feature -Vulkan -accel on -cores 2 -memory 3072 -port 5554
     containers:
       - name: runner
-        image: ghcr.io/actions/actions-runner:2.339.1@sha256:c42d2486c3e48af611257202bf1616cceaa916d5b56d5a1c84a5a138d206e84f
+        image: ghcr.io/hunsy9/beepy-android-runner@sha256:3f2859629952dd2161c401bdc7acc30805bea60087f60739dc96b124b4aa6f64
         command: [/home/runner/run.sh]
         securityContext:
           <<: *locked
           runAsUser: 1001
         env:
-          - {name: ANDROID_HOME, value: /sdk}
-          - {name: ANDROID_SDK_ROOT, value: /sdk}
-          - {name: AGENT_TOOLSDIRECTORY, value: /home/runner/tools}
+          - {name: BEEPY_QA_CACHE, value: /qa-cache}
         resources:
           requests: {cpu: "1", memory: 5Gi, ephemeral-storage: 12Gi}
           limits: {cpu: "2", memory: 12Gi, ephemeral-storage: 32Gi}
         volumeMounts:
-          - {name: sdk, mountPath: /sdk}
+          - {name: cache, mountPath: /qa-cache}
     volumes:
-      - name: sdk
-        emptyDir: {}
+      - name: cache
+        persistentVolumeClaim: {claimName: android-qa-dependencies}
       - name: shm
         emptyDir: {medium: Memory, sizeLimit: 1Gi}
