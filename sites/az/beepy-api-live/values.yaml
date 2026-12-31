@@ -1,4 +1,4 @@
-image: ghcr.io/hunsy9/beepy-api@sha256:d8d43b98d428998ba0067bcc5a246a0dc1802063ff908b0a08be97bca0555293
+image: ghcr.io/hunsy9/beepy-api@sha256:3077256f25e85b51906d6db0404c4c36a019afd1629522d7ab5f6ea9f501efd3
 external: true
 imagePullPolicy: IfNotPresent
 imagePullSecrets:
