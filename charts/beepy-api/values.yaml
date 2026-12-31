@@ -4,3 +4,4 @@ imagePullPolicy: Never
 imagePullSecrets: []
 runtimeSecret: ""
 production: false
+serveInvite: false

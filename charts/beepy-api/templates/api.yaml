@@ -97,4 +97,13 @@ spec:
             path: {type: ReplacePrefixMatch, replacePrefixMatch: /v1}
       backendRefs:
         - {group: "", kind: Service, name: beepy-api, port: 80, weight: 1}
+    {{- if and $prod .Values.serveInvite }}
+    # Only the invitation endpoints move from the legacy catch-all.
+    - matches:
+        {{- range list "/" "/join/" "/page.css" "/page.js" "/config.js" "/clocks.svg" "/icon.png" "/invite-ko.png" "/invite-card.png" "/v1/public/invites/sender" "/.well-known/apple-app-site-association" }}
+        - path: {type: Exact, value: {{ . | quote }}}
+        {{- end }}
+      backendRefs:
+        - {group: "", kind: Service, name: beepy-api, port: 80, weight: 1}
+    {{- end }}
 {{- end }}
